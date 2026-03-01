@@ -1,0 +1,606 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Camera, BookOpen, GraduationCap, Heart, Award, FileText, Calendar, Printer, Download, Bell, Settings, Save, MapPin, Phone, Mail, User, Upload } from 'lucide-react';
+
+const KKU_RED = '#A62B2B'; // สีดินแดง มข. โดยประมาณ
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('edit');
+  
+  // ข้อมูลตั้งต้นสำหรับน้องจุฑาทิพย์
+  const [data, setData] = useState({
+    personal: {
+      fullname: 'นางสาวจุฑาทิพย์ หินนาค',
+      nickname: 'ยู',
+      school: 'โรงเรียนนารีนุกูล',
+      province: 'อุบลราชธานี',
+      targetFaculty: 'คณะสัตวแพทยศาสตร์',
+      targetUniversity: 'มหาวิทยาลัยขอนแก่น',
+      dob: '22 ธันวาคม 2552',
+      bloodType: '',
+      phone: '',
+      email: '',
+      address: 'อำเภอเมือง จังหวัดอุบลราชธานี',
+      gpax: '3.90', // สมมติ
+      plan: 'วิทยาศาสตร์-คณิตศาสตร์',
+      motto: 'มุ่งมั่นตั้งใจ เพื่อสวัสดิภาพของสัตว์ทุกชีวิต'
+    },
+    sop: 'ดิฉันมีความมุ่งมั่นที่จะศึกษาต่อในคณะสัตวแพทยศาสตร์ มหาวิทยาลัยขอนแก่น เนื่องจากได้รับแรงบันดาลใจจาก...',
+    experiences: [
+      { id: 1, type: 'academic', title: 'เข้าร่วมค่ายสัตวแพทย์อาสา', year: '2568', desc: 'เรียนรู้กายวิภาคศาสตร์เบื้องต้นของสัตวเลี้ยง' },
+      { id: 2, type: 'volunteer', title: 'จิตอาสาสถานสงเคราะห์สัตว์จรจัด', year: '2568', desc: 'ช่วยทำความสะอาดและดูแลสุนัขจรจัดในจังหวัดอุบลราชธานี' }
+    ],
+    skills: {
+      hard: 'ทักษะการปฐมพยาบาลเบื้องต้น, การใช้เครื่องมือวิทยาศาสตร์',
+      soft: 'ความเป็นผู้นำ, การทำงานเป็นทีม, ความเห็นอกเห็นใจ (Empathy)',
+      language: 'ภาษาอังกฤษ (ระดับดี)'
+    }
+  });
+
+  const handleInputChange = (e, section, field) => {
+    if (section) {
+      setData({ ...data, [section]: { ...data[section], [field]: e.target.value } });
+    } else {
+      setData({ ...data, [field]: e.target.value });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
+      {/* Header */}
+      <header className="bg-red-900 text-white shadow-md sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+          <div className="flex items-center gap-3 mb-4 md:mb-0">
+            <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-red-900 font-bold text-xl">
+              KKU
+            </div>
+            <div>
+              <h1 className="text-xl font-bold">TCAS 2571 Portfolio Builder</h1>
+              <p className="text-xs text-red-200">สำหรับคณะสัตวแพทยศาสตร์ มหาวิทยาลัยขอนแก่น</p>
+            </div>
+          </div>
+          <nav className="flex gap-2 bg-red-800 p-1 rounded-lg">
+            <button 
+              onClick={() => setActiveTab('edit')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === 'edit' ? 'bg-white text-red-900' : 'text-white hover:bg-red-700'}`}
+            >
+              <FileText className="inline-block w-4 h-4 mr-2" /> จัดการข้อมูล
+            </button>
+            <button 
+              onClick={() => setActiveTab('timeline')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === 'timeline' ? 'bg-white text-red-900' : 'text-white hover:bg-red-700'}`}
+            >
+              <Calendar className="inline-block w-4 h-4 mr-2" /> แผนการเก็บผลงาน
+            </button>
+            <button 
+              onClick={() => setActiveTab('preview')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === 'preview' ? 'bg-white text-red-900' : 'text-white hover:bg-red-700'}`}
+            >
+              <Printer className="inline-block w-4 h-4 mr-2" /> พิมพ์ PDF (A4)
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        {activeTab === 'edit' && <EditDataSection data={data} handleInputChange={handleInputChange} />}
+        {activeTab === 'timeline' && <TimelineSection />}
+        {activeTab === 'preview' && <PreviewSection data={data} />}
+      </main>
+
+      {/* Global Print Styles (Only applies when printing) */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @media print {
+          body * { visibility: hidden; }
+          #print-root, #print-root * { visibility: visible; }
+          #print-root { position: absolute; left: 0; top: 0; width: 100%; }
+          .a4-page { 
+            width: 210mm !important; 
+            height: 297mm !important; 
+            margin: 0 !important;
+            padding: 0 !important;
+            page-break-after: always;
+            box-shadow: none !important;
+          }
+          header, nav, button { display: none !important; }
+        }
+        @page { size: A4; margin: 0; }
+      `}} />
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------------
+// 1. Edit Data Section
+// ----------------------------------------------------------------------
+function EditDataSection({ data, handleInputChange }) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <div className="lg:col-span-1">
+        <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-200 sticky top-24">
+          <h2 className="font-bold text-lg border-b pb-2 mb-4 text-red-900">โครงสร้าง Portfolio (10 หน้า)</h2>
+          <ul className="space-y-3 text-sm">
+            <li className="flex items-center gap-2 text-gray-700"><span className="w-5 h-5 rounded-full bg-red-100 text-red-800 flex items-center justify-center text-xs">1</span> หน้าปก (Cover)</li>
+            <li className="flex items-center gap-2 text-gray-700"><span className="w-5 h-5 rounded-full bg-red-100 text-red-800 flex items-center justify-center text-xs">2</span> ประวัติส่วนตัว (Profile)</li>
+            <li className="flex items-center gap-2 text-gray-700"><span className="w-5 h-5 rounded-full bg-red-100 text-red-800 flex items-center justify-center text-xs">3</span> ประวัติการศึกษา (Education)</li>
+            <li className="flex items-center gap-2 text-red-700 font-semibold"><span className="w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center text-xs">4</span> เหตุผลที่อยากเข้าศึกษา (SOP)</li>
+            <li className="flex items-center gap-2 text-gray-700"><span className="w-5 h-5 rounded-full bg-red-100 text-red-800 flex items-center justify-center text-xs">5</span> กิจกรรมวิชาการ (Academic)</li>
+            <li className="flex items-center gap-2 text-red-700 font-semibold"><span className="w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center text-xs">6</span> ประสบการณ์ด้านสัตว์/คลินิก</li>
+            <li className="flex items-center gap-2 text-gray-700"><span className="w-5 h-5 rounded-full bg-red-100 text-red-800 flex items-center justify-center text-xs">7</span> จิตอาสาและบำเพ็ญประโยชน์</li>
+            <li className="flex items-center gap-2 text-gray-700"><span className="w-5 h-5 rounded-full bg-red-100 text-red-800 flex items-center justify-center text-xs">8</span> ความเป็นผู้นำและคุณธรรม</li>
+            <li className="flex items-center gap-2 text-gray-700"><span className="w-5 h-5 rounded-full bg-red-100 text-red-800 flex items-center justify-center text-xs">9</span> เกียรติบัตรและรางวัล</li>
+            <li className="flex items-center gap-2 text-gray-700"><span className="w-5 h-5 rounded-full bg-red-100 text-red-800 flex items-center justify-center text-xs">10</span> ภาคผนวก (Appendix)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="lg:col-span-3 space-y-6">
+        {/* Form Sections */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <h3 className="text-xl font-bold text-red-900 mb-4 flex items-center gap-2"><User className="w-5 h-5" /> ข้อมูลส่วนตัวเบื้องต้น</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">ชื่อ-นามสกุล</label>
+              <input type="text" value={data.personal.fullname} onChange={(e) => handleInputChange(e, 'personal', 'fullname')} className="w-full border border-gray-300 rounded-md p-2 focus:ring-red-500 focus:border-red-500" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">โรงเรียน</label>
+              <input type="text" value={data.personal.school} onChange={(e) => handleInputChange(e, 'personal', 'school')} className="w-full border border-gray-300 rounded-md p-2" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">เกรดเฉลี่ยสะสม (GPAX)</label>
+              <input type="text" value={data.personal.gpax} onChange={(e) => handleInputChange(e, 'personal', 'gpax')} className="w-full border border-gray-300 rounded-md p-2" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">คติประจำใจ</label>
+              <input type="text" value={data.personal.motto} onChange={(e) => handleInputChange(e, 'personal', 'motto')} className="w-full border border-gray-300 rounded-md p-2" />
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <h3 className="text-xl font-bold text-red-900 mb-4 flex items-center gap-2"><FileText className="w-5 h-5" /> Statement of Purpose (SOP)</h3>
+          <p className="text-sm text-gray-500 mb-3">เขียนบรรยายแรงบันดาลใจ ทำไมถึงอยากเป็นสัตวแพทย์ และทำไมต้องเป็นมหาวิทยาลัยขอนแก่น (กรรมการจะอ่านหน้านี้เป็นหลัก)</p>
+          <textarea 
+            value={data.sop}
+            onChange={(e) => handleInputChange(e, null, 'sop')}
+            className="w-full border border-gray-300 rounded-md p-3 h-32 focus:ring-red-500 focus:border-red-500"
+            placeholder="ดิฉันมีความใฝ่ฝันที่จะเป็นสัตวแพทย์เพราะ..."
+          />
+        </div>
+
+        <div className="bg-red-50 p-6 rounded-xl border border-red-200">
+          <h3 className="text-lg font-bold text-red-900 mb-2">คำแนะนำพิเศษสำหรับคณะสัตวแพทย์</h3>
+          <ul className="list-disc list-inside text-sm text-red-800 space-y-1">
+            <li><strong>ผลงานที่ควรมี:</strong> หลักฐานการฝึกงานในคลินิกรักษาสัตว์ หรือโรงพยาบาลสัตว์ อย่างน้อย 30-50 ชั่วโมง</li>
+            <li><strong>จิตอาสา:</strong> งานช่วยเหลือสัตว์จรจัด, มูลนิธิเพื่อสุนัข/แมว, หรือการให้ความรู้ด้านโรคพิษสุนัขบ้าในชุมชน</li>
+            <li><strong>วิชาการ:</strong> โครงงานวิทยาศาสตร์ที่เกี่ยวข้องกับชีววิทยา หรือรางวัล สอวน. ชีววิทยา จะได้รับการพิจารณาเป็นพิเศษ</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------------
+// 2. Timeline & Notifications Section
+// ----------------------------------------------------------------------
+function TimelineSection() {
+  const setupLineNotify = () => {
+    alert("จำลองการเชื่อมต่อ: ในระบบจริง คุณต้องนำ Line Notify Token มากรอก เพื่อให้ระบบส่งข้อความแจ้งเตือนเข้ามือถือเมื่อถึงกำหนดเวลาทำกิจกรรม");
+  };
+
+  const timelineData = [
+    {
+      term: "ม.4 เทอม 1-2 (ปี 2568-2569)",
+      status: "current",
+      tasks: [
+        "ค้นหาตัวเอง: ทดลองไปเป็นอาสาสมัครดูแลสัตว์จรจัด หรือช่วยงานคลินิกสัตว์เล็กใกล้บ้าน (ถ่ายรูปเก็บไว้)",
+        "วิชาการ: ตั้งใจเรียนวิชาชีววิทยา เคมี อังกฤษ ทำเกรดเฉลี่ย (GPAX) ให้เกิน 3.50",
+        "กิจกรรม: สมัครเข้าชมรมวิทยาศาสตร์ หรือชมรมอนุรักษ์ธรรมชาติของโรงเรียน"
+      ]
+    },
+    {
+      term: "ม.5 เทอม 1 (ปี 2569)",
+      status: "upcoming",
+      tasks: [
+        "เริ่มเก็บชั่วโมงฝึกงาน: ติดต่อขอสังเกตการณ์ในโรงพยาบาลสัตว์อย่างเป็นทางการ (ขอใบรับรองด้วย)",
+        "ค่ายวิชาการ: สมัครค่าย 'อยากเป็นสัตวแพทย์' ของมหาวิทยาลัยต่างๆ โดยเฉพาะ ม.ขอนแก่น",
+        "สอบวัดระดับ: เตรียมตัวสอบภาษาอังกฤษ (IELTS/TGAT) เพื่อใช้เป็นผลงานเสริม"
+      ]
+    },
+    {
+      term: "ม.5 เทอม 2 (ปี 2569-2570)",
+      status: "upcoming",
+      tasks: [
+        "ความเป็นผู้นำ: เสนอตัวเป็นประธานค่าย หรือทำโครงงานวิทยาศาสตร์เกี่ยวกับสัตว์ประกวด",
+        "จัดหมวดหมู่รูปภาพ: นำรูปภาพทั้งหมดมาจัดลง Google Drive แยกโฟลเดอร์ตามประเภทกิจกรรม"
+      ]
+    },
+    {
+      term: "ม.6 เทอม 1 (ปี 2570)",
+      status: "upcoming",
+      tasks: [
+        "ร่าง Portfolio: นำข้อมูลทั้งหมดมาใส่ในระบบนี้ จัดเรียง 10 หน้าให้สมบูรณ์",
+        "เขียน SOP: ร่างเรียงความ 'ทำไมถึงอยากเป็นสัตวแพทย์ มข.' ให้ครูแนะแนวช่วยตรวจ",
+        "เตรียมเอกสารทางการ: ขอ ปพ.1 (5 เทอม) และสแกนเกียรติบัตรทั้งหมดเป็น PDF"
+      ]
+    },
+    {
+      term: "ม.6 เทอม 2 (ต.ค. 2570 - ม.ค. 2571)",
+      status: "upcoming",
+      tasks: [
+        "ยื่น TCAS รอบ 1: พิมพ์ Portfolio จากระบบนี้เป็นไฟล์ PDF ขนาด A4",
+        "ตรวจสอบความถูกต้องและกดส่งใบสมัครผ่านเว็บไซต์ mytcas.com"
+      ]
+    }
+  ];
+
+  return (
+    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+      <div className="flex justify-between items-center mb-8 border-b pb-4">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-800">ไทม์ไลน์เตรียมตัวสู่สัตวแพทย์ มข.</h2>
+          <p className="text-gray-500">แผนการปฏิบัติงานสำหรับน้องจุฑาทิพย์ (TCAS 2571)</p>
+        </div>
+        <button onClick={setupLineNotify} className="bg-[#00B900] hover:bg-[#009900] text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition">
+          <Bell className="w-4 h-4" /> แจ้งเตือนผ่าน Line
+        </button>
+      </div>
+
+      <div className="relative border-l-2 border-red-200 ml-4 md:ml-8 space-y-10">
+        {timelineData.map((item, index) => (
+          <div key={index} className="relative pl-8 md:pl-12">
+            {/* Timeline Dot */}
+            <div className={`absolute -left-[11px] top-1 w-5 h-5 rounded-full border-4 border-white ${item.status === 'current' ? 'bg-red-600 animate-pulse' : 'bg-gray-300'}`}></div>
+            
+            <div className={`bg-white p-5 rounded-xl border ${item.status === 'current' ? 'border-red-300 shadow-md' : 'border-gray-200'} transition-all hover:shadow-md`}>
+              <h3 className={`text-lg font-bold mb-3 ${item.status === 'current' ? 'text-red-800' : 'text-gray-700'}`}>
+                {item.term} {item.status === 'current' && <span className="ml-2 text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full">ระยะเวลาปัจจุบัน</span>}
+              </h3>
+              <ul className="space-y-2">
+                {item.tasks.map((task, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                    <div className="mt-1 min-w-[16px]"><CheckCircle className="w-4 h-4 text-green-500" /></div>
+                    <span>{task}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CheckCircle({ className }) {
+  return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>;
+}
+
+// ----------------------------------------------------------------------
+// 3. Preview & Print Section (A4 Format)
+// ----------------------------------------------------------------------
+function PreviewSection({ data }) {
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="w-full max-w-4xl flex justify-between items-center mb-6 bg-white p-4 rounded-lg shadow-sm">
+        <p className="text-sm text-gray-600">
+          <strong>คำแนะนำ:</strong> ในการพิมพ์ ให้ตั้งค่า Paper Size เป็น <b>A4</b>, กำหนด Margins เป็น <b>None</b> และติ๊กเลือก <b>Background graphics</b>
+        </p>
+        <button onClick={handlePrint} className="bg-red-800 hover:bg-red-900 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 shadow-sm transition">
+          <Printer className="w-5 h-5" /> สั่งพิมพ์ PDF
+        </button>
+      </div>
+
+      {/* Print Root Container */}
+      <div id="print-root" className="flex flex-col gap-8 items-center bg-gray-200 p-8 w-full overflow-auto">
+        
+        {/* Page 1: Cover */}
+        <div className="a4-page bg-white relative overflow-hidden shadow-xl" style={{ width: '210mm', height: '297mm', position: 'relative' }}>
+          {/* Design Elements */}
+          <div className="absolute top-0 left-0 w-full h-48 bg-red-900 rounded-b-[50%] scale-150 origin-top"></div>
+          <div className="absolute top-10 left-10 text-white z-10">
+            <h2 className="text-xl font-bold tracking-widest uppercase">Portfolio</h2>
+            <p className="text-sm opacity-80">แฟ้มสะสมผลงาน</p>
+          </div>
+          
+          <div className="flex flex-col items-center h-full pt-40 px-16 text-center z-10 relative">
+            <div className="w-56 h-72 bg-gray-200 border-4 border-white shadow-lg mb-8 flex items-center justify-center text-gray-400">
+              [รูปชุดนักเรียนทางการขนาดเต็มตัว/ครึ่งตัว]
+            </div>
+            
+            <h1 className="text-4xl font-extrabold text-gray-800 mb-2">{data.personal.fullname}</h1>
+            <p className="text-xl text-gray-600 mb-8">{data.personal.school}</p>
+            
+            <div className="w-16 h-1 bg-red-800 mb-8"></div>
+            
+            <div className="mt-auto mb-16 w-full text-left bg-red-50 p-6 border-l-4 border-red-800">
+              <p className="text-sm text-gray-500 font-bold uppercase mb-1">เป้าหมายการศึกษา</p>
+              <h3 className="text-2xl font-bold text-red-900">{data.personal.targetFaculty}</h3>
+              <h4 className="text-xl text-red-800">{data.personal.targetUniversity}</h4>
+              <p className="mt-2 text-sm text-gray-600 italic">"{data.personal.motto}"</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Page 2: Profile */}
+        <div className="a4-page bg-white relative p-12 shadow-xl" style={{ width: '210mm', height: '297mm' }}>
+          <PageHeader title="Profile" subtitle="ประวัติส่วนตัว" />
+          
+          <div className="grid grid-cols-3 gap-8 mt-12">
+            <div className="col-span-1 flex flex-col items-center">
+               <div className="w-40 h-48 bg-gray-200 rounded-lg mb-6 flex items-center justify-center text-gray-400 text-sm text-center p-4">
+                [รูปถ่ายหน้าตรงทางการ]
+              </div>
+              
+              <div className="w-full space-y-4">
+                <ContactItem icon={<Phone className="w-4 h-4" />} text="08X-XXX-XXXX" />
+                <ContactItem icon={<Mail className="w-4 h-4" />} text="chuthathip.h@email.com" />
+                <ContactItem icon={<MapPin className="w-4 h-4" />} text={data.personal.address} />
+              </div>
+            </div>
+            
+            <div className="col-span-2 space-y-8">
+              <div>
+                <h3 className="text-xl font-bold text-red-900 border-b-2 border-red-100 pb-2 mb-4">ข้อมูลเบื้องต้น</h3>
+                <div className="grid grid-cols-2 gap-4 text-sm text-gray-700">
+                  <p><strong>ชื่อ-สกุล:</strong> {data.personal.fullname}</p>
+                  <p><strong>ชื่อเล่น:</strong> {data.personal.nickname}</p>
+                  <p><strong>วันเกิด:</strong> {data.personal.dob}</p>
+                  <p><strong>สัญชาติ:</strong> ไทย <strong>ศาสนา:</strong> พุทธ</p>
+                  <p><strong>แผนการเรียน:</strong> {data.personal.plan}</p>
+                  <p><strong>เกรดเฉลี่ยสะสม:</strong> {data.personal.gpax}</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-bold text-red-900 border-b-2 border-red-100 pb-2 mb-4">ทักษะและความสามารถ (Skills)</h3>
+                <div className="space-y-3 text-sm text-gray-700">
+                  <div><strong className="block text-gray-900 mb-1">Hard Skills:</strong> {data.skills.hard}</div>
+                  <div><strong className="block text-gray-900 mb-1">Soft Skills:</strong> {data.skills.soft}</div>
+                  <div><strong className="block text-gray-900 mb-1">ด้านภาษา:</strong> {data.skills.language}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Page 3: Education */}
+        <div className="a4-page bg-white relative p-12 shadow-xl" style={{ width: '210mm', height: '297mm' }}>
+          <PageHeader title="Education" subtitle="ประวัติการศึกษา" />
+          
+          <div className="mt-12 relative border-l-4 border-red-800 ml-6 space-y-12">
+            <div className="relative pl-8">
+              <div className="absolute -left-[14px] top-1 w-6 h-6 bg-white border-4 border-red-800 rounded-full"></div>
+              <h3 className="text-xl font-bold text-gray-800">ระดับชั้นมัธยมศึกษาตอนปลาย (ม.4 - ม.6)</h3>
+              <p className="text-red-700 font-medium">{data.personal.school} | สายการเรียน: {data.personal.plan}</p>
+              <p className="text-gray-600 mt-2">เกรดเฉลี่ยสะสม (GPAX): <strong>{data.personal.gpax}</strong></p>
+            </div>
+            
+            <div className="relative pl-8">
+              <div className="absolute -left-[14px] top-1 w-6 h-6 bg-white border-4 border-gray-400 rounded-full"></div>
+              <h3 className="text-xl font-bold text-gray-800">ระดับชั้นมัธยมศึกษาตอนต้น (ม.1 - ม.3)</h3>
+              <p className="text-gray-600 font-medium">{data.personal.school}</p>
+              <p className="text-gray-600 mt-2">เกรดเฉลี่ยสะสม (GPAX): <strong>4.00</strong> (สมมติ)</p>
+            </div>
+            
+            <div className="relative pl-8">
+              <div className="absolute -left-[14px] top-1 w-6 h-6 bg-white border-4 border-gray-400 rounded-full"></div>
+              <h3 className="text-xl font-bold text-gray-800">ระดับชั้นประถมศึกษา (ป.1 - ป.6)</h3>
+              <p className="text-gray-600 font-medium">โรงเรียนอนุบาลอุบลราชธานี (สมมติ)</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Page 4: Statement of Purpose (SOP) */}
+        <div className="a4-page bg-white relative p-12 shadow-xl" style={{ width: '210mm', height: '297mm' }}>
+          <PageHeader title="Statement of Purpose" subtitle="เหตุผลที่อยากเข้าศึกษา" />
+          
+          <div className="mt-12 bg-gray-50 p-8 rounded-lg border border-gray-100 h-[220mm]">
+            <div className="w-12 h-12 text-red-200 mb-4">
+              <svg fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-800 mb-6 text-center">ทำไมดิฉันจึงอยากเป็นสัตวแพทย์ มข.</h3>
+            <p className="text-gray-700 leading-loose text-justify indent-8">
+              {data.sop ? data.sop : 'เขียนบรรยายความรู้สึก ประสบการณ์ที่จุดประกายให้อยากเป็นสัตวแพทย์ และเหตุผลที่เลือกมหาวิทยาลัยขอนแก่น... (จำลองข้อความเพื่อดูรูปแบบ)'}
+            </p>
+            <p className="text-gray-700 leading-loose text-justify indent-8 mt-4">
+              (ข้อความจำลอง) ตลอดระยะเวลาที่ผ่านมา ดิฉันได้มีโอกาสเข้าไปเป็นจิตอาสาในสถานสงเคราะห์สัตว์ และได้เห็นความเจ็บปวดของสัตว์ที่ไร้คนดูแล สิ่งเหล่านี้หล่อหลอมให้ดิฉันมีความมุ่งมั่นอย่างแรงกล้าที่จะศึกษาต่อในวิชาชีพสัตวแพทย์ เพื่อนำความรู้ทางวิทยาศาสตร์การแพทย์มาประยุกต์ใช้ในการรักษาและยกระดับสวัสดิภาพสัตว์ ดิฉันเชื่อมั่นว่าคณะสัตวแพทยศาสตร์ มหาวิทยาลัยขอนแก่น ซึ่งเป็นสถาบันชั้นนำและมีวิสัยทัศน์กว้างไกล จะเป็นสถานที่ที่บ่มเพาะให้ดิฉันเติบโตเป็นสัตวแพทย์ที่มีความรู้ความสามารถและมีคุณธรรมได้อย่างสมบูรณ์แบบ
+            </p>
+          </div>
+        </div>
+
+        {/* Page 5: Academic */}
+        <div className="a4-page bg-white relative p-12 shadow-xl" style={{ width: '210mm', height: '297mm' }}>
+          <PageHeader title="Academic" subtitle="กิจกรรมวิชาการ" />
+          
+          <div className="mt-10 space-y-8">
+            <div className="flex gap-6 items-start">
+              <div className="w-1/3 h-32 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-sm shadow-inner shrink-0">
+                [รูปกิจกรรมวิชาการ 1]
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-red-900">ค่ายโอลิมปิกวิชาการ สอวน. ชีววิทยา ค่าย 1</h3>
+                <p className="text-sm text-gray-500 mb-2">ศูนย์โอลิมปิกวิชาการ มหาวิทยาลัยอุบลราชธานี | ปีการศึกษา 2568</p>
+                <p className="text-sm text-gray-700">ผ่านการคัดเลือกเข้าค่าย 1 และได้รับการฝึกอบรมทักษะปฏิบัติการทางชีววิทยาขั้นสูง เช่น การผ่าตัดสัตว์ทดลองเบื้องต้น การใช้กล้องจุลทรรศน์ และพันธุศาสตร์ ซึ่งเป็นพื้นฐานสำคัญสำหรับวิชาชีพสัตวแพทย์</p>
+              </div>
+            </div>
+            
+            <div className="flex gap-6 items-start">
+              <div className="w-1/3 h-32 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-sm shadow-inner shrink-0">
+                [รูปกิจกรรมวิชาการ 2]
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-red-900">โครงงานวิทยาศาสตร์ ระดับภูมิภาค</h3>
+                <p className="text-sm text-gray-500 mb-2">งานศิลปหัตถกรรมนักเรียน | ปีการศึกษา 2568</p>
+                <p className="text-sm text-gray-700">จัดทำโครงงานเรื่อง "การศึกษาผลของสารสกัดจากพืชสมุนไพรท้องถิ่นในการยับยั้งเชื้อแบคทีเรียบนผิวหนังสุนัข" ได้รับรางวัลเหรียญทอง สะท้อนถึงความสนใจในการต่อยอดความรู้ทางวิทยาศาสตร์มารักษาสัตว์</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Page 6: Specific Experience (Crucial for Vet) */}
+        <div className="a4-page bg-white relative p-12 shadow-xl" style={{ width: '210mm', height: '297mm' }}>
+          <PageHeader title="Veterinary Experience" subtitle="ประสบการณ์ด้านสัตว์และคลินิก" />
+          
+          <div className="mt-12 space-y-8">
+            <div className="border-l-4 border-red-800 pl-6 py-2">
+              <h3 className="text-xl font-bold text-gray-800">การสังเกตการณ์/ฝึกงานในคลินิกรักษาสัตว์</h3>
+              <p className="text-red-700 font-medium text-sm mt-1">ระยะเวลา: ตุลาคม 2569 (รวม 40 ชั่วโมง)</p>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-6">
+              <div className="h-48 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-sm shadow-inner">
+                [รูปภาพขณะช่วยจับสัตว์/สังเกตการณ์]
+              </div>
+              <div className="h-48 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-sm shadow-inner">
+                [รูปภาพคู่กับสัตวแพทย์ผู้คุมฝึกงาน]
+              </div>
+            </div>
+            
+            <div className="bg-red-50 p-6 rounded-lg text-sm text-gray-700 leading-relaxed">
+              <strong>สิ่งที่ได้เรียนรู้:</strong>
+              <ul className="list-disc list-inside mt-2 space-y-1">
+                <li>การสังเกตการตรวจร่างกายสัตว์เบื้องต้น (Physical Examination)</li>
+                <li>การเตรียมอุปกรณ์สำหรับการผ่าตัดทำหมันสุนัขและแมว</li>
+                <li>เรียนรู้วิธีการจับบังคับสัตว์ (Animal Restraint) อย่างถูกวิธีและปลอดภัย</li>
+                <li>ความสำคัญของการสื่อสารระหว่างสัตวแพทย์และเจ้าของสัตว์เลี้ยง</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Page 7: Volunteer */}
+        <div className="a4-page bg-white relative p-12 shadow-xl" style={{ width: '210mm', height: '297mm' }}>
+          <PageHeader title="Volunteer" subtitle="จิตอาสาและบำเพ็ญประโยชน์" />
+          
+          <div className="mt-10 space-y-8">
+            <div className="bg-red-50 p-6 rounded-lg border-l-4 border-red-800">
+              <h3 className="text-lg font-bold text-gray-800">จิตอาสาสถานสงเคราะห์สัตว์จรจัด จ.อุบลราชธานี</h3>
+              <p className="text-sm text-gray-600 mb-4">ระยะเวลา: สะสมชั่วโมงตลอดปี 2568 (รวม 50 ชั่วโมง)</p>
+              <div className="grid grid-cols-3 gap-4 mb-4">
+                <div className="h-28 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-500">[รูปอาบน้ำสุนัข]</div>
+                <div className="h-28 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-500">[รูปทำความสะอาดกรง]</div>
+                <div className="h-28 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-500">[รูปให้อาหาร]</div>
+              </div>
+              <p className="text-sm text-gray-700">ช่วยเจ้าหน้าที่ทำความสะอาดพื้นที่ ป้อนยาเบื้องต้น และช่วยฟื้นฟูสภาพจิตใจสุนัขจรจัดให้พร้อมสำหรับการหาบ้านใหม่</p>
+            </div>
+            
+            <div className="bg-gray-50 p-6 rounded-lg border-l-4 border-gray-400">
+              <h3 className="text-lg font-bold text-gray-800">กิจกรรมรณรงค์ฉีดวัคซีนพิษสุนัขบ้าในชุมชน</h3>
+              <p className="text-sm text-gray-600 mb-4">เทศบาลนครอุบลราชธานี | มีนาคม 2569</p>
+              <p className="text-sm text-gray-700">เป็นผู้ช่วยอำนวยความสะดวกในการลงทะเบียนและให้ความรู้เบื้องต้นแก่ประชาชนที่นำสัตว์เลี้ยงมารับวัคซีน ปลูกฝังจิตสำนึกด้านสาธารณสุข</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Page 8: Leadership */}
+        <div className="a4-page bg-white relative p-12 shadow-xl" style={{ width: '210mm', height: '297mm' }}>
+          <PageHeader title="Leadership" subtitle="ความเป็นผู้นำและคุณธรรม" />
+          
+          <div className="mt-10 space-y-8">
+            <div className="flex gap-6 items-center">
+              <div className="w-1/2">
+                <h3 className="text-xl font-bold text-red-900 mb-2">ประธานชุมนุมอนุรักษ์ธรรมชาติ</h3>
+                <p className="text-sm text-gray-700 mb-4">นำทีมสมาชิกกว่า 50 คน จัดทำโครงการ "แยกขยะเพื่อรักษ์โลก" ในโรงเรียน และเป็นผู้นำในการจัดค่ายปลูกป่า ได้ฝึกทักษะการบริหารจัดการคน การแก้ปัญหาเฉพาะหน้า และการทำงานร่วมกับผู้อื่น (Teamwork)</p>
+              </div>
+              <div className="w-1/2 h-48 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-sm shadow-inner">
+                [รูปภาพการเป็นผู้นำ/ประธานค่าย]
+              </div>
+            </div>
+            
+            <div className="flex gap-6 items-center flex-row-reverse">
+              <div className="w-1/2">
+                <h3 className="text-xl font-bold text-red-900 mb-2">หัวหน้าห้องเรียน (ม.4)</h3>
+                <p className="text-sm text-gray-700 mb-4">เป็นตัวแทนในการสื่อสารระหว่างคณะครูและเพื่อนนักเรียน รับผิดชอบดูแลความเรียบร้อยของห้องเรียน และเป็นที่ปรึกษาเบื้องต้นให้เพื่อนๆ สะท้อนถึงความเสียสละและความรับผิดชอบ</p>
+              </div>
+              <div className="w-1/2 h-48 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-sm shadow-inner">
+                [รูปภาพการทำกิจกรรมร่วมกับเพื่อนในชั้นเรียน]
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Page 9: Certificates */}
+        <div className="a4-page bg-white relative p-12 shadow-xl" style={{ width: '210mm', height: '297mm' }}>
+          <PageHeader title="Certificates" subtitle="เกียรติบัตรและรางวัล" />
+          
+          <div className="mt-10 grid grid-cols-2 gap-6">
+            <div className="flex flex-col items-center">
+              <div className="w-full h-40 bg-gray-200 rounded-lg mb-3 flex items-center justify-center text-gray-500 text-xs shadow-sm border border-gray-300">
+                [ภาพสแกนเกียรติบัตร สอวน.]
+              </div>
+              <p className="text-sm text-center font-medium text-gray-800">ผ่านค่าย 1 สอวน. ชีววิทยา</p>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="w-full h-40 bg-gray-200 rounded-lg mb-3 flex items-center justify-center text-gray-500 text-xs shadow-sm border border-gray-300">
+                [ภาพสแกนเกียรติบัตรโครงงาน]
+              </div>
+              <p className="text-sm text-center font-medium text-gray-800">รางวัลเหรียญทอง โครงงานวิทยาศาสตร์</p>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="w-full h-40 bg-gray-200 rounded-lg mb-3 flex items-center justify-center text-gray-500 text-xs shadow-sm border border-gray-300">
+                [ภาพสแกนเกียรติบัตรจิตอาสา]
+              </div>
+              <p className="text-sm text-center font-medium text-gray-800">เกียรติบัตรจิตอาสาสถานสงเคราะห์สัตว์</p>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="w-full h-40 bg-gray-200 rounded-lg mb-3 flex items-center justify-center text-gray-500 text-xs shadow-sm border border-gray-300">
+                [ภาพสแกนผลสอบภาษาอังกฤษ]
+              </div>
+              <p className="text-sm text-center font-medium text-gray-800">ผลการทดสอบภาษาอังกฤษ (IELTS/TGAT)</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Page 10: Appendix */}
+        <div className="a4-page bg-white relative p-12 shadow-xl" style={{ width: '210mm', height: '297mm' }}>
+          <PageHeader title="Appendix" subtitle="ภาคผนวก" />
+          
+          <div className="mt-12 flex flex-col items-center justify-center h-[200mm] border-4 border-dashed border-gray-300 rounded-xl bg-gray-50 text-gray-500 p-8 text-center">
+            <FileText className="w-16 h-16 mb-4 text-gray-400" />
+            <h3 className="text-2xl font-bold mb-2">เอกสารอ้างอิงและรูปภาพเพิ่มเติม</h3>
+            <p className="mb-4">ในส่วนนี้ใช้สำหรับแนบเอกสารสำคัญทางการศึกษา ได้แก่:</p>
+            <ul className="text-left list-disc list-inside space-y-2 text-gray-600 mb-8">
+              <li>ระเบียนแสดงผลการเรียน (ปพ.1) จำนวน 5 ภาคเรียน</li>
+              <li>ใบรับรองการเป็นนักเรียน (ปพ.7)</li>
+              <li>เอกสารรับรองการฝึกงาน (Letter of Recommendation) จากสัตวแพทย์</li>
+              <li>รูปภาพกิจกรรมย่อยที่ไม่ได้ใส่ในหน้าหลัก</li>
+            </ul>
+            <p className="text-sm opacity-70">(ใส่เป็นภาพสแกนที่มีความละเอียดสูงและอ่านง่าย)</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+// Helper Components for Preview
+function PageHeader({ title, subtitle }) {
+  return (
+    <div className="flex justify-between items-end border-b-4 border-red-900 pb-4">
+      <div>
+        <h2 className="text-4xl font-extrabold text-red-900 uppercase tracking-wider">{title}</h2>
+        <p className="text-lg text-gray-500 font-medium mt-1">{subtitle}</p>
+      </div>
+      <div className="w-16 h-16 bg-red-900 rounded-full flex items-center justify-center text-white font-bold">
+        KKU
+      </div>
+    </div>
+  );
+}
+
+function ContactItem({ icon, text }) {
+  return (
+    <div className="flex items-center gap-3 text-sm text-gray-600 bg-gray-50 px-4 py-2 rounded-md w-full">
+      <span className="text-red-800">{icon}</span>
+      <span>{text}</span>
+    </div>
+  );
+}
